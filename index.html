@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Constitution of India – Quiz</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Hind:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --saffron:#FF9933;
+  --green:#138808;
+  --navy:#000080;
+  --bg:#FFF9F0;
+  --card:#FFFFFF;
+  --text:#1a1a2e;
+  --muted:#6b7280;
+  --border:#e5e7eb;
+  --correct:#16a34a;
+  --wrong:#dc2626;
+  --correct-light:#f0fdf4;
+  --wrong-light:#fef2f2;
+  --radius:14px;
+}
+body{
+  font-family:'Hind',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+
+/* ─── TRICOLOR BAR ─── */
+.tribar{
+  width:100%;height:8px;
+  background:linear-gradient(to right,var(--saffron) 33.33%,#fff 33.33% 66.66%,var(--green) 66.66%);
+  flex-shrink:0;
+}
+
+/* ─── LAYOUT ─── */
+.wrap{width:100%;max-width:580px;padding:1.5rem 1rem 4rem;}
+
+/* ─── HEADER ─── */
+.site-header{text-align:center;margin-bottom:2rem;}
+.chakra-icon{
+  width:56px;height:56px;border:4px solid var(--navy);border-radius:50%;
+  margin:0 auto 0.75rem;position:relative;animation:spin 14s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.chakra-icon::before,.chakra-icon::after{content:'';position:absolute;background:var(--navy);border-radius:2px;}
+.chakra-icon::before{width:3px;height:100%;left:50%;top:0;transform:translateX(-50%);}
+.chakra-icon::after{width:100%;height:3px;top:50%;left:0;transform:translateY(-50%);}
+.chakra-dot{position:absolute;width:8px;height:8px;background:var(--navy);border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%);}
+.site-title{font-family:'Baloo 2',cursive;font-size:1.9rem;font-weight:800;color:var(--navy);line-height:1.1;}
+.site-title span{color:var(--saffron);}
+.site-sub{font-size:0.85rem;color:var(--muted);margin-top:4px;font-weight:500;}
+
+/* ─── SCREENS ─── */
+.screen{display:none;}
+.screen.active{display:block;animation:up 0.4s cubic-bezier(0.34,1.4,0.64,1);}
+@keyframes up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* ─── CARD ─── */
+.card{background:var(--card);border-radius:18px;padding:1.75rem;border:1.5px solid var(--border);box-shadow:0 4px 16px rgba(0,0,0,0.07);}
+
+/* ─── INTRO FORM ─── */
+.intro-heading{font-family:'Baloo 2',cursive;font-size:1.4rem;font-weight:700;color:var(--navy);margin-bottom:0.5rem;}
+.intro-desc{font-size:0.9rem;color:var(--muted);line-height:1.6;margin-bottom:1.5rem;}
+.info-list{list-style:none;display:flex;flex-direction:column;gap:6px;margin-bottom:1.5rem;}
+.info-list li{font-size:0.85rem;color:var(--muted);display:flex;align-items:center;gap:8px;}
+.info-list li::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--saffron);flex-shrink:0;}
+.form-group{margin-bottom:1.1rem;}
+.form-label{display:block;font-size:0.8rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:6px;}
+.form-input{
+  width:100%;padding:0.75rem 1rem;border:2px solid var(--border);border-radius:10px;
+  font-family:'Hind',sans-serif;font-size:1rem;color:var(--text);background:#fff;
+  outline:none;transition:border 0.15s;
+}
+.form-input:focus{border-color:var(--navy);}
+.form-input.error{border-color:var(--wrong);}
+.error-msg{font-size:0.78rem;color:var(--wrong);margin-top:4px;display:none;}
+.error-msg.show{display:block;}
+.start-btn{
+  width:100%;padding:0.9rem;border-radius:12px;border:none;
+  background:var(--navy);color:#fff;font-family:'Baloo 2',cursive;
+  font-size:1.1rem;font-weight:700;cursor:pointer;transition:all 0.18s;margin-top:0.5rem;
+}
+.start-btn:hover{background:#1a237e;transform:translateY(-1px);}
+
+/* ─── QUIZ HUD ─── */
+.quiz-hud{
+  display:flex;justify-content:space-between;align-items:center;
+  background:#fff;border-radius:12px;padding:0.65rem 1rem;
+  border:1.5px solid var(--border);margin-bottom:1rem;
+  box-shadow:0 2px 6px rgba(0,0,0,0.05);
+}
+.hud-item{text-align:center;}
+.hud-label{font-size:0.58rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);font-weight:600;}
+.hud-val{font-family:'Baloo 2',cursive;font-size:1.3rem;font-weight:800;line-height:1.1;}
+.hud-val.saffron{color:var(--saffron);}
+.hud-val.navy{color:var(--navy);}
+.hud-val.green{color:var(--green);}
+
+/* Progress */
+.progress-wrap{background:#e5e7eb;border-radius:99px;height:6px;margin-bottom:1.1rem;overflow:hidden;}
+.progress-bar{height:6px;border-radius:99px;background:linear-gradient(to right,var(--navy),var(--saffron));transition:width 0.4s ease;}
+
+/* ─── QUESTION CARD ─── */
+.q-num-tag{
+  display:inline-block;font-size:0.7rem;font-weight:600;text-transform:uppercase;
+  letter-spacing:1px;padding:3px 12px;border-radius:99px;
+  background:#E8EAF6;color:#283593;margin-bottom:0.8rem;
+}
+.q-text{font-family:'Baloo 2',cursive;font-size:1.15rem;font-weight:700;line-height:1.45;color:var(--text);margin-bottom:1.25rem;}
+
+/* Options */
+.options{display:flex;flex-direction:column;gap:9px;margin-bottom:1rem;}
+.opt-btn{
+  display:flex;align-items:center;gap:10px;
+  padding:0.75rem 1rem;border-radius:11px;border:2px solid var(--border);
+  background:#fff;color:var(--text);font-family:'Hind',sans-serif;
+  font-size:0.95rem;font-weight:500;cursor:pointer;text-align:left;transition:all 0.14s;
+}
+.opt-btn:hover:not(:disabled){border-color:var(--navy);background:#F0F4FF;transform:translateX(3px);}
+.opt-letter{
+  width:26px;height:26px;border-radius:7px;background:#f3f4f6;
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.75rem;font-weight:700;color:var(--muted);flex-shrink:0;
+}
+.opt-btn.correct{border-color:var(--correct);background:var(--correct-light);}
+.opt-btn.correct .opt-letter{background:var(--correct);color:#fff;}
+.opt-btn.wrong{border-color:var(--wrong);background:var(--wrong-light);}
+.opt-btn.wrong .opt-letter{background:var(--wrong);color:#fff;}
+.opt-btn.reveal{border-color:var(--correct);background:var(--correct-light);}
+.opt-btn.reveal .opt-letter{background:var(--correct);color:#fff;}
+
+/* Feedback */
+.feedback{
+  padding:0.7rem 1rem;border-radius:10px;font-size:0.88rem;
+  font-weight:500;line-height:1.5;margin-bottom:1rem;display:none;
+}
+.feedback.show{display:block;animation:up 0.25s ease;}
+.feedback.good{background:var(--correct-light);color:#166534;border:1px solid #bbf7d0;}
+.feedback.bad{background:var(--wrong-light);color:#991b1b;border:1px solid #fecaca;}
+
+.next-btn{
+  width:100%;padding:0.8rem;border-radius:12px;border:none;
+  background:var(--navy);color:#fff;font-family:'Baloo 2',cursive;
+  font-size:1.05rem;font-weight:700;cursor:pointer;transition:all 0.18s;display:none;
+}
+.next-btn.show{display:block;animation:up 0.3s ease;}
+.next-btn:hover{background:#1a237e;transform:translateY(-1px);}
+
+/* ─── RESULT ─── */
+.result-center{text-align:center;}
+.result-medal{font-size:5rem;margin-bottom:0.5rem;animation:bounce 1.3s ease infinite;}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.result-title{font-family:'Baloo 2',cursive;font-size:2.2rem;font-weight:800;color:var(--navy);margin-bottom:0.2rem;}
+.result-name{font-size:1rem;color:var(--muted);font-weight:500;margin-bottom:0.5rem;}
+.result-stars{font-size:2rem;letter-spacing:5px;margin-bottom:1.5rem;}
+
+.score-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:1.5rem;}
+.score-box{background:#f8f9fa;border-radius:12px;padding:0.9rem 0.5rem;text-align:center;border:1.5px solid var(--border);}
+.score-big{font-family:'Baloo 2',cursive;font-size:2rem;font-weight:800;}
+.score-lbl{font-size:0.65rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:600;margin-top:2px;}
+
+.dl-notice{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  background:#E8F5E9;color:#2e7d32;border:1.5px solid #a5d6a7;
+  border-radius:10px;padding:10px 16px;font-size:0.9rem;font-weight:600;
+  margin-bottom:1.5rem;
+}
+
+.result-btns{display:flex;gap:8px;}
+.btn-again{flex:1;padding:0.8rem;border-radius:12px;border:none;background:var(--saffron);color:#fff;font-family:'Baloo 2',cursive;font-size:0.95rem;font-weight:700;cursor:pointer;transition:all 0.18s;}
+.btn-again:hover{background:#e8851f;transform:translateY(-1px);}
+.btn-pdf{flex:1;padding:0.8rem;border-radius:12px;border:2px solid var(--green);background:transparent;color:var(--green);font-family:'Baloo 2',cursive;font-size:0.95rem;font-weight:700;cursor:pointer;transition:all 0.18s;}
+.btn-pdf:hover{background:var(--green);color:#fff;}
+
+/* confetti */
+.cf{position:fixed;pointer-events:none;z-index:999;border-radius:2px;animation:fall linear forwards;}
+@keyframes fall{0%{opacity:1;transform:translateY(-10px) rotate(0deg)}100%{opacity:0;transform:translateY(100vh) rotate(600deg)}}
+</style>
+</head>
+<body>
+
+<div class="tribar"></div>
+
+<div class="wrap">
+  <div class="site-header">
+    <div class="chakra-icon"><div class="chakra-dot"></div></div>
+    <div class="site-title">Constitution <span>Quiz</span></div>
+    <div class="site-sub">Chapter 1: The Constitution of India</div>
+  </div>
+
+  <!-- INTRO SCREEN -->
+  <div class="screen active" id="intro-screen">
+    <div class="card">
+      <div class="intro-heading">Welcome, Student!</div>
+      <div class="intro-desc">Please enter your details before starting the quiz. Your score report will be automatically saved as a PDF when you finish.</div>
+      <ul class="info-list">
+        <li>5 questions from Chapter 1</li>
+        <li>4 options per question</li>
+        <li>PDF report auto-downloads at the end</li>
+      </ul>
+      <div class="form-group">
+        <label class="form-label" for="inp-name">Full Name</label>
+        <input class="form-input" type="text" id="inp-name" placeholder="e.g. Priya Sharma" autocomplete="off">
+        <div class="error-msg" id="err-name">Please enter your name.</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="inp-roll">Roll Number</label>
+        <input class="form-input" type="text" id="inp-roll" placeholder="e.g. 12" autocomplete="off">
+        <div class="error-msg" id="err-roll">Please enter your roll number.</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="inp-class">Class / Section</label>
+        <input class="form-input" type="text" id="inp-class" placeholder="e.g. 8-A" autocomplete="off">
+        <div class="error-msg" id="err-class">Please enter your class.</div>
+      </div>
+      <button class="start-btn" onclick="startQuiz()">Start Quiz →</button>
+    </div>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div class="screen" id="quiz-screen">
+    <div class="quiz-hud">
+      <div class="hud-item"><div class="hud-label">Student</div><div class="hud-val navy" id="hud-name" style="font-size:0.95rem;margin-top:2px;">—</div></div>
+      <div class="hud-item"><div class="hud-label">Question</div><div class="hud-val navy" id="hud-q">1 / 5</div></div>
+      <div class="hud-item"><div class="hud-label">Score</div><div class="hud-val saffron" id="hud-score">0</div></div>
+    </div>
+    <div class="progress-wrap"><div class="progress-bar" id="prog-bar" style="width:0%"></div></div>
+
+    <div class="card">
+      <div class="q-num-tag" id="q-num-tag">Question 1 of 5</div>
+      <div class="q-text" id="q-text">Loading...</div>
+      <div class="options" id="options-area"></div>
+      <div class="feedback" id="feedback"></div>
+      <button class="next-btn" id="next-btn" onclick="nextQuestion()">Next →</button>
+    </div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div class="screen" id="result-screen">
+    <div class="card">
+      <div class="result-center">
+        <div class="result-medal" id="res-medal">🏆</div>
+        <div class="result-title" id="res-title">Excellent!</div>
+        <div class="result-name" id="res-name">Well done, Student!</div>
+        <div class="result-stars" id="res-stars">⭐⭐⭐</div>
+      </div>
+      <div class="score-grid">
+        <div class="score-box"><div class="score-big" id="res-score" style="color:var(--saffron)">0</div><div class="score-lbl">Score</div></div>
+        <div class="score-box"><div class="score-big" id="res-correct" style="color:var(--green)">0/5</div><div class="score-lbl">Correct</div></div>
+        <div class="score-box"><div class="score-big" id="res-pct" style="color:var(--navy)">0%</div><div class="score-lbl">Accuracy</div></div>
+      </div>
+      <div class="dl-notice" id="dl-notice">📄 Generating your PDF report...</div>
+      <div class="result-btns">
+        <button class="btn-again" onclick="restartQuiz()">🔄 Try Again</button>
+        <button class="btn-pdf" id="btn-pdf" onclick="generatePDF()">📥 Re-download PDF</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end wrap -->
+
+<script>
+var QUESTIONS = [
+  {
+    q: "In earlier times, most countries were governed by whom?",
+    opts: ["Elected presidents", "Powerful rulers or kings", "A group of judges", "Citizen committees"],
+    ans: 1,
+    exp: "In earlier times, most countries were governed by powerful rulers or kings who ruled according to their personal wishes."
+  },
+  {
+    q: "What is a 'constitution'?",
+    opts: [
+      "A list of historical events",
+      "A book of stories about kings",
+      "A set of laws and principles stating rights, duties of citizens and powers of the government",
+      "A treaty between two countries"
+    ],
+    ans: 2,
+    exp: "A constitution is a set of laws and principles that clearly state the rights and duties of citizens as well as the powers of the government."
+  },
+  {
+    q: "The constitution is called the country's ________ authority.",
+    opts: ["Local", "Temporary", "Supreme (highest)", "Regional"],
+    ans: 2,
+    exp: "The constitution is the country's supreme (highest) authority. The government as well as the people must abide by it."
+  },
+  {
+    q: "When did the Constitution of independent India come into force?",
+    opts: ["15 August 1947", "26 November 1949", "26 January 1950", "2 October 1869"],
+    ans: 2,
+    exp: "The Constitution of independent India came into force on 26 January 1950. On this day, India became a democratic republic."
+  },
+  {
+    q: "The Constitution of India was framed by a body called the Constituent Assembly, whose members were all ________.",
+    opts: ["Foreign legal experts", "Appointed judges", "Representatives of the Indian people", "Members of the British Parliament"],
+    ans: 2,
+    exp: "The Constitution of India was framed by the Constituent Assembly, whose members were all representatives of the Indian people."
+  }
+];
+
+var studentName = '', studentRoll = '', studentClass = '';
+var qIdx = 0, score = 0, correctCount = 0, answered = false;
+var answerLog = [], startTime = null;
+var lastMedal = '', lastTitle = '', lastStars = '';
+
+/* ─── INTRO ─── */
+function startQuiz() {
+  var name = document.getElementById('inp-name').value.trim();
+  var roll = document.getElementById('inp-roll').value.trim();
+  var cls  = document.getElementById('inp-class').value.trim();
+  var ok = true;
+  if (!name) { showErr('err-name', 'inp-name'); ok = false; } else hideErr('err-name', 'inp-name');
+  if (!roll) { showErr('err-roll', 'inp-roll'); ok = false; } else hideErr('err-roll', 'inp-roll');
+  if (!cls)  { showErr('err-class', 'inp-class'); ok = false; } else hideErr('err-class', 'inp-class');
+  if (!ok) return;
+  studentName = name; studentRoll = roll; studentClass = cls;
+  qIdx = 0; score = 0; correctCount = 0; answered = false; answerLog = [];
+  startTime = new Date();
+  document.getElementById('hud-name').textContent = studentName.split(' ')[0];
+  show('quiz-screen');
+  renderQuestion();
+}
+
+function showErr(errId, inpId) {
+  document.getElementById(errId).classList.add('show');
+  document.getElementById(inpId).classList.add('error');
+}
+function hideErr(errId, inpId) {
+  document.getElementById(errId).classList.remove('show');
+  document.getElementById(inpId).classList.remove('error');
+}
+
+/* ─── QUIZ ─── */
+function renderQuestion() {
+  if (qIdx >= QUESTIONS.length) { endQuiz(); return; }
+  answered = false;
+  var q = QUESTIONS[qIdx];
+  var total = QUESTIONS.length;
+
+  document.getElementById('q-num-tag').textContent = 'Question ' + (qIdx + 1) + ' of ' + total;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('hud-q').textContent = (qIdx + 1) + ' / ' + total;
+  document.getElementById('hud-score').textContent = score;
+  document.getElementById('prog-bar').style.width = (qIdx / total * 100) + '%';
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('next-btn').className = 'next-btn';
+
+  var area = document.getElementById('options-area');
+  area.innerHTML = '';
+  var letters = ['A', 'B', 'C', 'D'];
+  q.opts.forEach(function(opt, i) {
+    var btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.innerHTML = '<span class="opt-letter">' + letters[i] + '</span>' + opt;
+    btn.onclick = (function(idx, b) { return function() { pickAnswer(idx, b); }; })(i, btn);
+    area.appendChild(btn);
+  });
+}
+
+function pickAnswer(i, btn) {
+  if (answered) return;
+  answered = true;
+  var q = QUESTIONS[qIdx];
+  var allBtns = document.querySelectorAll('.opt-btn');
+  allBtns.forEach(function(b) { b.disabled = true; });
+
+  var yourAnswerText = q.opts[i];
+  var correctAnswerText = q.opts[q.ans];
+  var isCorrect = (i === q.ans);
+
+  if (isCorrect) {
+    btn.classList.add('correct');
+    score += 20;
+    correctCount++;
+    showFeedback(true, '✓ Correct! ' + q.exp);
+  } else {
+    btn.classList.add('wrong');
+    allBtns[q.ans].classList.add('reveal');
+    showFeedback(false, '✗ Not quite. ' + q.exp);
+  }
+
+  answerLog.push({
+    num: qIdx + 1,
+    question: q.q,
+    yourAnswer: yourAnswerText,
+    correctAnswer: correctAnswerText,
+    correct: isCorrect
+  });
+
+  document.getElementById('hud-score').textContent = score;
+  document.getElementById('next-btn').className = 'next-btn show';
+  document.getElementById('next-btn').textContent = qIdx + 1 >= QUESTIONS.length ? 'See Results →' : 'Next Question →';
+}
+
+function showFeedback(good, msg) {
+  var fb = document.getElementById('feedback');
+  fb.textContent = msg;
+  fb.className = 'feedback show ' + (good ? 'good' : 'bad');
+}
+
+function nextQuestion() { qIdx++; renderQuestion(); }
+
+/* ─── RESULT ─── */
+function endQuiz() {
+  var pct = Math.round((correctCount / QUESTIONS.length) * 100);
+  var medal, title, msg, stars;
+  if (pct === 100)      { medal = '🏆'; title = 'Perfect Score!'; msg = 'Outstanding! You got every question right!'; stars = '⭐⭐⭐'; confetti(); }
+  else if (pct >= 80)   { medal = '🥇'; title = 'Excellent!';     msg = 'Great work! You know the Constitution well.'; stars = '⭐⭐⭐'; confetti(); }
+  else if (pct >= 60)   { medal = '🥈'; title = 'Good Job!';      msg = 'Well done! Keep studying to do even better.'; stars = '⭐⭐'; }
+  else if (pct >= 40)   { medal = '🥉'; title = 'Keep Trying!';   msg = 'A good start! Read the chapter once more.'; stars = '⭐'; }
+  else                  { medal = '📖'; title = 'Keep Learning!';  msg = 'Don\'t give up — review the chapter and try again!'; stars = '⭐'; }
+
+  lastMedal = medal; lastTitle = title; lastStars = stars;
+
+  document.getElementById('res-medal').textContent = medal;
+  document.getElementById('res-title').textContent = title;
+  document.getElementById('res-name').textContent = msg + ' Well done, ' + studentName + '!';
+  document.getElementById('res-stars').textContent = stars;
+  document.getElementById('res-score').textContent = score + '/100';
+  document.getElementById('res-correct').textContent = correctCount + '/5';
+  document.getElementById('res-pct').textContent = pct + '%';
+
+  show('result-screen');
+  setTimeout(function() { generatePDF(); }, 1000);
+}
+
+function restartQuiz() {
+  qIdx = 0; score = 0; correctCount = 0; answered = false; answerLog = [];
+  startTime = new Date();
+  show('quiz-screen');
+  renderQuestion();
+}
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+}
+
+/* ─── PDF GENERATION ─── */
+function generatePDF() {
+  document.getElementById('dl-notice').textContent = '📄 Generating your PDF report...';
+
+  var jsPDF = window.jspdf.jsPDF;
+  var doc = new jsPDF({ unit: 'mm', format: 'a4' });
+
+  var pw = doc.internal.pageSize.getWidth();
+  var ph = doc.internal.pageSize.getHeight();
+  var margin = 18;
+  var y = 0;
+
+  /* ── Tricolor header bar ── */
+  var bw = pw / 3;
+  doc.setFillColor(255, 153, 51);   doc.rect(0, 0, bw, 8, 'F');
+  doc.setFillColor(255, 255, 255);  doc.rect(bw, 0, bw, 8, 'F');
+  doc.setFillColor(19, 136, 8);     doc.rect(bw * 2, 0, bw, 8, 'F');
+  y = 18;
+
+  /* ── Title ── */
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(20);
+  doc.setTextColor(0, 0, 128);
+  doc.text('Constitution of India', pw / 2, y, { align: 'center' });
+  y += 7;
+  doc.setFontSize(11);
+  doc.setTextColor(107, 114, 128);
+  doc.setFont('helvetica', 'normal');
+  doc.text('Chapter 1 \u2013 Quiz Score Report', pw / 2, y, { align: 'center' });
+  y += 3;
+
+  /* ── Divider ── */
+  doc.setDrawColor(229, 231, 235);
+  doc.setLineWidth(0.5);
+  doc.line(margin, y + 2, pw - margin, y + 2);
+  y += 8;
+
+  /* ── Student info box ── */
+  doc.setFillColor(248, 249, 250);
+  doc.roundedRect(margin, y, pw - margin * 2, 28, 3, 3, 'F');
+  doc.setDrawColor(229, 231, 235);
+  doc.setLineWidth(0.4);
+  doc.roundedRect(margin, y, pw - margin * 2, 28, 3, 3, 'S');
+
+  y += 7;
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(9);
+  doc.setTextColor(107, 114, 128);
+  doc.text('STUDENT DETAILS', margin + 6, y);
+  y += 5;
+  doc.setFontSize(11);
+  doc.setTextColor(26, 26, 46);
+  var now = new Date();
+  var dateStr = now.toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' });
+  var timeStr = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+
+  doc.setFont('helvetica', 'normal');
+  doc.text('Name: ', margin + 6, y);
+  doc.setFont('helvetica', 'bold');
+  doc.text(studentName, margin + 24, y);
+  doc.setFont('helvetica', 'normal');
+  doc.text('Roll No: ', pw / 2 + 4, y);
+  doc.setFont('helvetica', 'bold');
+  doc.text(studentRoll, pw / 2 + 23, y);
+  y += 6;
+  doc.setFont('helvetica', 'normal');
+  doc.text('Class: ', margin + 6, y);
+  doc.setFont('helvetica', 'bold');
+  doc.text(studentClass, margin + 22, y);
+  doc.setFont('helvetica', 'normal');
+  doc.text('Date: ', pw / 2 + 4, y);
+  doc.setFont('helvetica', 'bold');
+  doc.text(dateStr + '  ' + timeStr, pw / 2 + 19, y);
+  y += 12;
+
+  /* ── Score summary boxes ── */
+  var pct = Math.round((correctCount / QUESTIONS.length) * 100);
+  var boxes = [
+    { label: 'Total Score', val: score + '/100', color: [255, 153, 51] },
+    { label: 'Correct Answers', val: correctCount + ' / ' + QUESTIONS.length, color: [19, 136, 8] },
+    { label: 'Accuracy', val: pct + '%', color: [0, 0, 128] },
+    { label: 'Result', val: lastTitle, color: pct >= 60 ? [19, 136, 8] : [220, 38, 38] }
+  ];
+  var bxW = (pw - margin * 2 - 9) / 4;
+  boxes.forEach(function(bx, idx) {
+    var bx_x = margin + idx * (bxW + 3);
+    doc.setFillColor(248, 249, 250);
+    doc.roundedRect(bx_x, y, bxW, 22, 2, 2, 'F');
+    doc.setDrawColor(229, 231, 235);
+    doc.setLineWidth(0.4);
+    doc.roundedRect(bx_x, y, bxW, 22, 2, 2, 'S');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(13);
+    doc.setTextColor(bx.color[0], bx.color[1], bx.color[2]);
+    doc.text(bx.val, bx_x + bxW / 2, y + 10, { align: 'center' });
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7.5);
+    doc.setTextColor(107, 114, 128);
+    doc.text(bx.label, bx_x + bxW / 2, y + 17, { align: 'center' });
+  });
+  y += 28;
+
+  /* ── Accuracy progress bar ── */
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(9);
+  doc.setTextColor(107, 114, 128);
+  doc.text('ACCURACY', margin, y + 3);
+  doc.setTextColor(26, 26, 46);
+  doc.text(pct + '%', pw - margin, y + 3, { align: 'right' });
+  y += 6;
+  doc.setFillColor(229, 231, 235);
+  doc.roundedRect(margin, y, pw - margin * 2, 5, 2, 2, 'F');
+  var fillW = ((pw - margin * 2) * pct) / 100;
+  if (fillW > 0) {
+    doc.setFillColor(pct >= 60 ? 19 : 220, pct >= 60 ? 136 : 38, pct >= 60 ? 8 : 38);
+    doc.roundedRect(margin, y, fillW, 5, 2, 2, 'F');
+  }
+  y += 11;
+
+  /* ── Performance message ── */
+  var perfMsg = pct === 100 ? 'Outstanding! A perfect score on the Constitution Quiz!' :
+    pct >= 80 ? 'Excellent work! You have a strong understanding of Chapter 1.' :
+    pct >= 60 ? 'Good effort! Review the chapter to improve further.' :
+    'Keep reading Chapter 1: The Constitution of India and try again!';
+  doc.setFillColor(pct >= 60 ? 232 : 254, pct >= 60 ? 245 : 242, pct >= 60 ? 233 : 242);
+  doc.roundedRect(margin, y, pw - margin * 2, 10, 2, 2, 'F');
+  doc.setFont('helvetica', 'italic');
+  doc.setFontSize(9.5);
+  doc.setTextColor(pct >= 60 ? 22 : 153, pct >= 60 ? 101 : 27, pct >= 60 ? 52 : 27);
+  doc.text(perfMsg, pw / 2, y + 6.5, { align: 'center' });
+  y += 16;
+
+  /* ── Q&A Table ── */
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(10);
+  doc.setTextColor(26, 26, 46);
+  doc.text('Question-by-Question Breakdown', margin, y);
+  y += 5;
+
+  /* Table header */
+  var colWidths = [10, 70, 43, 43, 9];
+  var colX = [margin, margin + 10, margin + 80, margin + 123, margin + 166];
+  doc.setFillColor(0, 0, 128);
+  doc.rect(margin, y, pw - margin * 2, 8, 'F');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8);
+  doc.setTextColor(255, 255, 255);
+  var headers = ['#', 'Question', 'Your Answer', 'Correct Answer', 'Result'];
+  headers.forEach(function(h, i) {
+    doc.text(h, colX[i] + 1.5, y + 5.2);
+  });
+  y += 8;
+
+  /* Table rows */
+  answerLog.forEach(function(a, idx) {
+    var rowH = 14;
+    var bg = idx % 2 === 0 ? [255, 255, 255] : [248, 249, 250];
+    doc.setFillColor(bg[0], bg[1], bg[2]);
+    doc.rect(margin, y, pw - margin * 2, rowH, 'F');
+
+    /* border */
+    doc.setDrawColor(229, 231, 235);
+    doc.setLineWidth(0.3);
+    doc.line(margin, y + rowH, margin + (pw - margin * 2), y + rowH);
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8.5);
+    doc.setTextColor(107, 114, 128);
+    doc.text(String(a.num), colX[0] + 2, y + 5.5);
+
+    /* Q text with wrap */
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7.8);
+    doc.setTextColor(26, 26, 46);
+    var qLines = doc.splitTextToSize(a.question, colWidths[1] - 3);
+    doc.text(qLines.slice(0, 2), colX[1] + 1, y + 5);
+
+    /* Your answer */
+    var yLines = doc.splitTextToSize(a.yourAnswer, colWidths[2] - 3);
+    doc.setTextColor(a.correct ? 22 : 185, a.correct ? 101 : 28, a.correct ? 52 : 28);
+    doc.text(yLines.slice(0, 2), colX[2] + 1, y + 5);
+
+    /* Correct answer */
+    doc.setTextColor(22, 101, 52);
+    var cLines = doc.splitTextToSize(a.correctAnswer, colWidths[3] - 3);
+    doc.text(cLines.slice(0, 2), colX[3] + 1, y + 5);
+
+    /* Result badge */
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8);
+    if (a.correct) {
+      doc.setTextColor(22, 163, 74);
+      doc.text('✓', colX[4] + 2, y + 5.5);
+    } else {
+      doc.setTextColor(220, 38, 38);
+      doc.text('✗', colX[4] + 2, y + 5.5);
+    }
+    y += rowH;
+  });
+
+  y += 6;
+
+  /* ── Footer ── */
+  doc.setDrawColor(229, 231, 235);
+  doc.line(margin, y, pw - margin, y);
+  y += 5;
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8);
+  doc.setTextColor(156, 163, 175);
+  doc.text('Constitution of India Quiz  \u2022  Chapter 1  \u2022  Generated on ' + dateStr + '  \u2022  Keep learning! \uD83C\uDDEE\uD83C\uDDF3', pw / 2, y, { align: 'center' });
+
+  /* ── Bottom tricolor strip ── */
+  doc.setFillColor(255, 153, 51);   doc.rect(0, ph - 6, bw, 6, 'F');
+  doc.setFillColor(255, 255, 255);  doc.rect(bw, ph - 6, bw, 6, 'F');
+  doc.setFillColor(19, 136, 8);     doc.rect(bw * 2, ph - 6, bw, 6, 'F');
+
+  /* ── Save ── */
+  var safeName = studentName.replace(/[^a-zA-Z0-9]/g, '_');
+  var fname = 'Constitution_Quiz_' + safeName + '_Roll' + studentRoll + '.pdf';
+  doc.save(fname);
+
+  document.getElementById('dl-notice').textContent = '📄 PDF report downloaded! (' + fname + ')';
+}
+
+/* ─── CONFETTI ─── */
+function confetti() {
+  var cols = ['#FF9933', '#138808', '#000080', '#FFD700', '#ffffff', '#ff4444'];
+  for (var i = 0; i < 60; i++) {
+    (function(delay) {
+      setTimeout(function() {
+        var c = document.createElement('div');
+        c.className = 'cf';
+        var col = cols[Math.floor(Math.random() * cols.length)];
+        var sz = 6 + Math.random() * 7;
+        var dur = 1.5 + Math.random() * 2;
+        c.style.cssText = 'left:' + (Math.random() * 100) + 'vw;top:0;width:' + sz + 'px;height:' + sz + 'px;background:' + col + ';border-radius:' + (Math.random() > 0.5 ? '50%' : '2px') + ';animation-duration:' + dur + 's;animation-delay:' + (Math.random() * 0.6) + 's';
+        document.body.appendChild(c);
+        setTimeout(function() { c.remove(); }, (dur + 1) * 1000);
+      }, delay);
+    })(i * 30);
+  }
+}
+</script>
+</body>
+</html>
